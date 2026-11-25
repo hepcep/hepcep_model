@@ -69,6 +69,7 @@ private:
     std::string key;
     std::map<std::string, double> stats;
     bool (*filter_)(double, std::shared_ptr<HCPerson>);
+    bool group_metrics_;    // true if metrics other than _ALL are configured
 
 public:
     AggregateStats(std::string base_key, std::vector<std::string>& metrics);

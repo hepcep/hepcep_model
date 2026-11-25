@@ -89,8 +89,14 @@ void init_stats(const std::string& output_directory, int run_number, std::map<un
     }
     
 
-    Statistics::init(stats_fname, events_fname, personsFilename, needle_sharing_filename, 
-        zone_map, filter, run_number);
+    bool group_metrics = chi_sim::Parameters::instance()->contains(STATS_GROUP_METRICS) &&
+        chi_sim::Parameters::instance()->getBooleanParameter(STATS_GROUP_METRICS);
+    if (group_metrics) {
+        std::cout << "Stats group metrics are on" << std::endl;
+    }
+
+    Statistics::init(stats_fname, events_fname, personsFilename, needle_sharing_filename,
+        zone_map, filter, run_number, group_metrics);
 }
 
 void init_opioid_treatment_drugs() {
@@ -370,7 +376,7 @@ HCModel::HCModel(repast::Properties& props, MPI_Datatype mpi_person_type) :
     }
 
     // write t0 stats
-    Statistics::instance()->recordStats(0, run, local_persons);
+    Statistics::instance()->recordStats(0, run, local_persons, network->edgeCount());
 
     // double viral_load = ViralKinetics::instance() -> get_viral_load(VKProfile::ACUTE_INFECTION_CLEARANCE, 4, 21);
     // std::cout << "TEST VIRAL LOAD ACUTE_INFECTION_CLEARANCE, 4, 21: " << viral_load << std::endl;
@@ -419,7 +425,7 @@ void HCModel::step() {
     generateArrivingPersons();
 
     // Record stats MUST always be last since it resets some values used above.
-    Statistics::instance()->recordStats(tick, run, local_persons);
+    Statistics::instance()->recordStats(tick, run, local_persons, network->edgeCount());
     
 }
 

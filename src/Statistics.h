@@ -66,25 +66,31 @@ private:
     std::map<unsigned int, unsigned int> needle_sharing_map; // map of needle sharing episodes by zip code
 
     Statistics(const std::string& fname, const std::string& events_fname,
-    		const std::string& personsFilename, const std::string& needle_sharing_filename, 
+    		const std::string& personsFilename, const std::string& needle_sharing_filename,
             std::map<unsigned int,ZonePtr> zoneMap, std::shared_ptr<Filter<LogType>>& filter,
-            int run_number);
+            int run_number, bool group_metrics);
 
     void calculatePrevalence(std::map<std::string, double>& prevalences);
     void writeEvents();
 
 public:
     static Statistics* instance();
+    // group_metrics: also write stats stratified by gender, HCV state, race, age decade,
+    // age group, area type and syringe source (parameter stats.group.metrics).
     static void init(const std::string& fname, const std::string& events_fname,
-    		const std::string& personsFilename, const std::string& needle_sharing_filename, 
+    		const std::string& personsFilename, const std::string& needle_sharing_filename,
             std::map<unsigned int,ZonePtr> zoneMap,
-            std::shared_ptr<Filter<LogType>>& filter, int run_number);
+            std::shared_ptr<Filter<LogType>>& filter, int run_number,
+            bool group_metrics = false);
     virtual ~Statistics();
 
     void logStatusChange(LogType logType, PersonPtr person, const std::string& msg);
     void logStatusChange(LogType logType, HCPerson* person, const std::string& msg);
 
-    void recordStats(double tick, int run, std::map<unsigned int, std::shared_ptr<HCPerson>>& persons);
+    // network_edges: number of directed edges in the PWID network at the time of recording,
+    // written as the last stats column.
+    void recordStats(double tick, int run, std::map<unsigned int, std::shared_ptr<HCPerson>>& persons,
+            unsigned int network_edges);
     void close();
     void setBurninMode(bool mode);
     

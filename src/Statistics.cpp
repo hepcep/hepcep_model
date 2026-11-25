@@ -106,60 +106,61 @@ Statistics* Statistics::instance_ = nullptr;
 void Statistics::init(const std::string& fname, const std::string& events_fname,
 		 const std::string& personsFilename, const std::string& needle_sharing_filename, 
          std::map<unsigned int,ZonePtr> zoneMap, std::shared_ptr<Filter<LogType>>& filter,
-		 int run_number) {
+		 int run_number, bool group_metrics) {
 	if (Statistics::instance_ != nullptr) {
 		delete Statistics::instance_;
 	}
 
-	instance_ = new Statistics(fname, events_fname, personsFilename, needle_sharing_filename, 
-        zoneMap, filter, run_number);
+	instance_ = new Statistics(fname, events_fname, personsFilename, needle_sharing_filename,
+        zoneMap, filter, run_number, group_metrics);
 }
 
-void init_metrics(std::vector<std::string>& metrics) {
-	// TODO could use model.props to define these, if really needed.
-	// NOTE: Only need the _ALL metric for most recent analysis
-	// for (auto& gender : Gender::values()) {
-	// 	metrics.push_back(GENDER_INFIX + gender.stringValue());
-	// }
+void init_metrics(std::vector<std::string>& metrics, bool group_metrics) {
+	// Group metrics are optional (stats.group.metrics); _ALL is always written.
+	if (group_metrics) {
+		for (auto& gender : Gender::values()) {
+			metrics.push_back(GENDER_INFIX + gender.stringValue());
+		}
 
-	// for (auto& state : HCVState::values()) {
-	// 	metrics.push_back(HCV_INFIX + state.stringValue());
-	// }
+		for (auto& state : HCVState::values()) {
+			metrics.push_back(HCV_INFIX + state.stringValue());
+		}
 
-	// for (auto& race : Race::values()) {
-	// 	metrics.push_back(RACE_INFIX + race.stringValue());
-	// }
+		for (auto& race : Race::values()) {
+			metrics.push_back(RACE_INFIX + race.stringValue());
+		}
 
-	// for (auto& dec : AgeDecade::values()) {
-	// 	metrics.push_back(AGEDEC_INFIX + dec.stringValue());
-	// }
+		for (auto& dec : AgeDecade::values()) {
+			metrics.push_back(AGEDEC_INFIX + dec.stringValue());
+		}
 
-	// for (auto& grp : AgeGroup::values()) {
-	// 	metrics.push_back(AGEGRP_INFIX + grp.stringValue());
-	// }
+		for (auto& grp : AgeGroup::values()) {
+			metrics.push_back(AGEGRP_INFIX + grp.stringValue());
+		}
 
-	// for (auto& at : AreaType::values()) {
-	// 	metrics.push_back(AREATYPE_INFIX + at.stringValue());
-	// }
+		for (auto& at : AreaType::values()) {
+			metrics.push_back(AREATYPE_INFIX + at.stringValue());
+		}
 
-	// for (auto& hr : HarmReduction::values()) {
-	// 	metrics.push_back(SYRSRC_INFIX + hr.stringValue());
-	// }
+		for (auto& hr : HarmReduction::values()) {
+			metrics.push_back(SYRSRC_INFIX + hr.stringValue());
+		}
+	}
 
 	metrics.push_back("_ALL");
 }
 
 Statistics::Statistics(const std::string& fname, const std::string& events_fname,
 		const std::string& personsFilename, const std::string& needle_sharing_filename, 
-        std::map<unsigned int,ZonePtr> zoneMap, std::shared_ptr<Filter<LogType>>& filter, 
-        int run_number) :
+        std::map<unsigned int,ZonePtr> zoneMap, std::shared_ptr<Filter<LogType>>& filter,
+        int run_number, bool group_metrics) :
         		stats(), metrics(), log_events(), means(), event_counts(),
                 out(fname), events_out(events_fname), personsOut(personsFilename), 
                         needle_sharing_out(needle_sharing_filename),
 						burninMode(false), filter_(filter), run_number_(run_number), 
                         needle_sharing_map() {
 
-	init_metrics(metrics);
+	init_metrics(metrics, group_metrics);
 
 	stats.emplace(POPULATION, AggregateStats(POPULATION, metrics));
 	stats.emplace(INFECTED, AggregateStats(INFECTED, metrics, &filter_hcv_rna));
@@ -201,6 +202,7 @@ Statistics::Statistics(const std::string& fname, const std::string& events_fname
 	for (auto& metric : metrics) {
 		out << "," << PREVALENCE + metric << "," << RNA_PREVALENCE + metric << "," << FRACTION + metric;
 	}
+	out << ",network_edges";
 	out << "\n";
 
 	events_out << "run,tick,event_type,person_id,other\n";
@@ -271,7 +273,7 @@ void Statistics::writeEvents() {
 }
 
 void Statistics::recordStats(double tick, int run,
-		std::map<unsigned int, std::shared_ptr<HCPerson>>& persons) {
+		std::map<unsigned int, std::shared_ptr<HCPerson>>& persons, unsigned int network_edges) {
 	StatKeySuffix sks;
 	for (auto& kv : persons) {
 		sks.set(kv.second);
@@ -299,6 +301,7 @@ void Statistics::recordStats(double tick, int run,
 		out << "," << prevalences[PREVALENCE + metric] << "," << prevalences[RNA_PREVALENCE + metric]
 			<< "," << prevalences[FRACTION + metric];
 	}
+	out << "," << network_edges;
 
 	out << "\n";
 

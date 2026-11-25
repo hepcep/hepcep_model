@@ -107,14 +107,15 @@ void StatKeySuffix::set(std::shared_ptr<HCPerson> person) {
     area_type = AREATYPE_INFIX + AreaType::getAreaType(person->getZipcode()).stringValue();
 }
 
-AggregateStats::AggregateStats(std::string base_key, std::vector<std::string>& metrics) : key(base_key), stats(), filter_(&filter_true) {
+AggregateStats::AggregateStats(std::string base_key, std::vector<std::string>& metrics) : key(base_key), stats(), filter_(&filter_true),
+        group_metrics_(metrics.size() > 1) {
     for (auto metric : metrics) {
         stats.emplace(key + metric, 0.0);
     }
 }
 
 AggregateStats::AggregateStats(std::string base_key, std::vector<std::string>& metrics, bool (*filter)(double, std::shared_ptr<HCPerson>)) : key(base_key), stats(),
-        filter_(filter) {
+        filter_(filter), group_metrics_(metrics.size() > 1) {
     for (auto metric : metrics) {
         stats.emplace(key + metric, 0.0);
     }
@@ -128,15 +129,17 @@ void AggregateStats::reset() {
 
 void AggregateStats::increment(std::shared_ptr<HCPerson> person, StatKeySuffix& suffixes, double tick) {
     if (filter_(tick, person)) {
-        // TODO could use model.props to define these, if really needed.
-	    // NOTE: Only need the _ALL metric for most recent analysis
-        // ++stats[key + suffixes.age_dec];
-        // ++stats[key + suffixes.age_grp];
-        // ++stats[key + suffixes.area_type];
-        // ++stats[key + suffixes.syr_src];
-        // ++stats[key + suffixes.race];
-        // ++stats[key + suffixes.hcv_state];
-        // ++stats[key + suffixes.gender];
+        // Group metrics are counted only when enabled (stats.group.metrics). Only keys
+        // created in the constructor are incremented, so the column set is fixed for the run.
+        if (group_metrics_) {
+            for (const std::string* suffix : {&suffixes.age_dec, &suffixes.age_grp, &suffixes.area_type,
+                    &suffixes.syr_src, &suffixes.race, &suffixes.hcv_state, &suffixes.gender}) {
+                auto iter = stats.find(key + *suffix);
+                if (iter != stats.end()) {
+                    ++(iter->second);
+                }
+            }
+        }
         ++stats[key + "_ALL"];
     }
 }

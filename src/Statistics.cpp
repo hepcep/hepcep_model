@@ -206,7 +206,8 @@ Statistics::Statistics(const std::string& fname, const std::string& events_fname
 	out << "\n";
 
 	events_out << "run,tick,event_type,person_id,other\n";
-	personsOut << "Tick,Id,Age,Gender,Race,Zip Code,HCV State,Network In Degree,Network Out Degree\n";
+	personsOut << "Tick,Id,Age,Gender,Race,Zip Code,HCV State,Network In Degree,Network Out Degree,"
+			"Syringe Source,Age Started,Daily Injection Intensity,Fraction Receptive Sharing\n";
     needle_sharing_out << "Tick, Run";
     
     // Initialize the needle sharing map for all zip codes
@@ -369,7 +370,9 @@ void Statistics::logPerson(PersonPtr person){
 	personsOut << tick << "," << person->id() << "," << person->getAge() <<
 			"," << person->getGender() << "," << person->getRace() << "," <<
 			person->getZipcode() << "," << person->getHCVState() << "," <<
-			person->getDrugReceptDegree() << "," << person->getDrugGivingDegree();
+			person->getDrugReceptDegree() << "," << person->getDrugGivingDegree() << "," <<
+			person->getSyringeSource() << "," << person->getAgeStarted() << "," <<
+			person->getInjectionIntensity() << "," << person->getFractionReceptSharing();
 
 	personsOut << "\n";
 }

@@ -18,18 +18,20 @@ export EXPID=$1
 export TURBINE_OUTPUT=$EMEWS_PROJECT_ROOT/experiments/$EXPID
 check_directory_exists
 
+# Fix for recent libpsm2 issue on bebop
+export PSM2_KASSIST_MODE=none
+
 # TODO edit the number of processes as required.
-# 288
-export PROCS=216
+export PROCS=180
 
 # TODO edit QUEUE, WALLTIME, PPN, AND TURNBINE_JOBNAME
 # as required. Note that QUEUE, WALLTIME, PPN, AND TURNBINE_JOBNAME will
 # be ignored if the MACHINE variable (see below) is not set.
-#export QUEUE=bdwall
-#export PROJECT=emews
-export PROJECT=g-DIS
-export QUEUE=dis
-export WALLTIME=12:00:00
+export QUEUE=bdwall
+export PROJECT=emews
+#export PROJECT=g-DIS
+#export QUEUE=dis
+export WALLTIME=23:00:00
 export PPN=18
 export TURBINE_JOBNAME="${EXPID}_job"
 
@@ -67,8 +69,6 @@ export LD_LIBRARY_PATH="$READLINE_LIB:$MKL:$LD_LIBRARY_PATH"
 
 export TURBINE_LAUNCH_OPTIONS="--"
 
-
-
 # Add any script variables that you want to log as
 # part of the experiment meta data to the USER_VARS array,
 # for example, USER_VARS=("VAR_1" "VAR_2")
@@ -81,7 +81,7 @@ set -x
 
 swift-t -n $PROCS $MACHINE -p -r $MODEL_DIR -I $MODEL_DIR \
   $EMEWS_PROJECT_ROOT/swift/hepcep_sweep.swift \
-  -f="$EMEWS_PROJECT_ROOT/data/upf_enrollment_sweep_screen_APK_VK.txt" \
+  -f="$EMEWS_PROJECT_ROOT/data/upf_E1.2_lhs.txt" \
   -config_file=$CONFIG_FILE \
   -data_dir=$DATA_DIR \
   $CMD_LINE_ARGS

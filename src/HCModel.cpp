@@ -384,6 +384,26 @@ HCModel::HCModel(repast::Properties& props, MPI_Datatype mpi_person_type) :
         }
     }
 
+    // CSV network snapshots. Tick 0 is written here; tick t > 0 is written
+    // at t + 0.9, after step, census, linking, DAA and MOUD for tick t.
+    if (chi_sim::Parameters::instance()->contains(LOG_NETWORK_CSV_AT)) {
+        std::string log_net_csv_at = chi_sim::Parameters::instance()->getStringParameter(LOG_NETWORK_CSV_AT);
+        std::vector<int> snapshot_ticks = parse_snapshot_ticks(log_net_csv_at);
+        if (!snapshot_ticks.empty()) {
+            std::cout << "Logging network CSV snapshots at: " << log_net_csv_at << "." << std::endl;
+            network_snapshot_writer = std::make_shared<NetworkSnapshotWriter>(
+                output_directory + "/network_edges.csv", output_directory + "/network_nodes.csv");
+            for (int snapshot_tick : snapshot_ticks) {
+                if (snapshot_tick == 0) {
+                    network_snapshot_writer->write(0, network);
+                } else {
+                    runner.scheduleEvent(snapshot_tick + 0.9,
+                        boost::make_shared<WriteNetworkSnapshot>(network_snapshot_writer, network, snapshot_tick));
+                }
+            }
+        }
+    }
+
     // write t0 stats
     Statistics::instance()->recordStats(0, run, local_persons, network->edgeCount());
 
@@ -399,6 +419,9 @@ HCModel::~HCModel() {}
 
 void HCModel::atEnd() {
     Statistics::instance()->close();
+    if (network_snapshot_writer) {
+        network_snapshot_writer->close();
+    }
 }
 /**
  * @brief The main model step method.

@@ -5,6 +5,7 @@ SRC = HCPlace.cpp \
 	PersonCreator.cpp \
 	PersonDataLoader.cpp \
 	ERGMNetwork.cpp \
+	NetworkSnapshot.cpp \
 	Statistics.cpp \
 	SVReader.cpp \
 	Zone.cpp \

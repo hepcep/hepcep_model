@@ -42,6 +42,7 @@ const std::string RESUME_FROM_SAVED_FILE = "resume.from.saved.net.file";
 
 //const std::string LOG_INITIAL_NETWORK = "log.initial.network";
 const std::string LOG_NETWORK_AT = "log.network.at";
+const std::string LOG_NETWORK_CSV_AT = "log.network.csv.at";
 
 // Optional (default false): write stats columns stratified by gender, HCV state, race,
 // age decade, age group, area type and syringe source in addition to _ALL.

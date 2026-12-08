@@ -20,6 +20,7 @@
 #include "network_utils.h"
 #include "PersonCreator.h"
 #include "PersonDataLoader.h"
+#include "NetworkSnapshot.h"
 
 namespace hepcep {
 
@@ -36,6 +37,7 @@ private:
 
 protected:
 	NetworkPtr<HCPerson> network;
+	NetworkSnapshotWriterPtr network_snapshot_writer;
 
 	// PersonData vector used for generating new HCPerson instances.
 	std::vector<HCPersonData> personData;

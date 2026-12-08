@@ -28,6 +28,7 @@
 #include "Statistics.h"
 #include "PersonCreator.h"
 #include "PersonDataLoader.h"
+#include "ERGMNetwork.h"
 #include "ZoneLoader.h"
 #include "parameters_constants.h"
 #include "serialize.h"
@@ -272,12 +273,20 @@ HCModel::HCModel(repast::Properties& props, MPI_Datatype mpi_person_type) :
     // If the PWID input file type is ERGM, initialize the network from the input efge 
     if (pwid_file_type == "ERGM"){
         std::cout << "Creating Persons from ERGM."<< std::endl;
-        personCreator->create_persons_from_ergm_data(local_persons, personData, zoneMap, network);
-    
+        unsigned int not_activated = personCreator->create_persons_from_ergm_data(local_persons, personData, zoneMap, network);
+        std::cout << "ERGM catalog rows: " << personData.size() << ", persons not activated: "
+            << not_activated << std::endl;
+
         std::string pwid_edge_file = data_dir + "/" + chi_sim::Parameters::instance()->getStringParameter(PWID_NETWORK_EDGES_INPUT_FILE);
         load_pwid_edge_data(pwid_edge_file, pwid_edge_data);
 
         construct_network_from_ergm_data();
+
+        // Persons are logged after the network is built, so that agents.csv
+        // records the ERGM degree targets (finding D38).
+        for (auto const& entry : local_persons) {
+            Statistics::instance()->logPerson(entry.second);
+        }
     }
     else{  // Using CNEP+ data, the network is created programmatically.
         std::cout << "Creating Persons from CNEP+."<< std::endl;
@@ -456,59 +465,14 @@ void HCModel::generateArrivingPersons(){
  */
 void HCModel::construct_network_from_ergm_data(){
 
-    // Create a mapping between the ERGM vertex ID and persn pointer
-    // so that we have a fast lookup for creating initial edges.
-    std::unordered_map<unsigned int, PersonPtr> ergm_vertex_person_map;
+    // Each listed edge is created with connect (lifespan draw and removal event,
+    // as in dynamic linking), in edge-list order. See construct_ergm_network.
+    ERGMNetworkCounts counts = construct_ergm_network(local_persons, personData, pwid_edge_data,
+        network, [this](const PersonPtr& p1, const PersonPtr& p2) { connect(p1, p2); });
 
-    for (auto entry : local_persons) {
-        PersonPtr & person = entry.second;
-        ergm_vertex_person_map[person->get_ergm_vertex_name()] = person;
-    }
-
-    // Create edges between persons using the ERGM vertex ID
-    for (auto const& kv : pwid_edge_data){
-        // Each key-value pair is the source PWID ERGM ID -> list of target PWID ERGM IDs
-        int source_person_vertex_id = kv.first;
-        std::vector<int> target_person_vertex_ids = kv.second;  
-
-        // Get the actual source person pointer
-        PersonPtr & source_person = ergm_vertex_person_map[source_person_vertex_id];
-
-        // Connect each actual source person to the target persons
-        for (auto target_vertex : target_person_vertex_ids){
-            PersonPtr & target_person = ergm_vertex_person_map[target_vertex];
-
-            // Link the people (with 100% certainly)
-            connect(source_person,target_person);
-        }
-    }
-
-    // Record the initial in/out degree for each person and save to the HCPersonData.
-    // Used to later check sampled HCPersonData in/out degree targets for generaring
-    // new PWID during the simulation.
-    for (auto& data : personData){
-        PersonPtr & person = ergm_vertex_person_map[data.ergm_vertex_name];
-
-        data.drug_inDegree = network->inEdgeCount(person);
-        data.drug_outDegree = network->outEdgeCount(person);
-
-        // std::cout << data.ergm_vertex_name << "," << data.age << "," 
-        //     << data.drug_inDegree << "," << data.drug_outDegree << std::endl;
-
-    }
-
-    // Set each initial person in/out targets based on the person's initial network structure.
-     for (auto entry : local_persons) {
-        PersonPtr & person = entry.second;
-        person->setDrugReceptDegree(network->inEdgeCount(person));
-        person->setDrugGivingDegree(network->outEdgeCount(person));
-     }
-
-    // Testing
-    // for (HCPersonData data : personData){
-    // std::cout << data.ergm_vertex_name << "," << data.age << "," 
-    //     << data.drug_inDegree << "," << data.drug_outDegree << std::endl;
-    // }
+    std::cout << "ERGM edges listed: " << counts.edges_listed << ", created: "
+        << counts.edges_created << ", skipped (person not activated): "
+        << counts.edges_skipped << std::endl;
 }
 
 /**

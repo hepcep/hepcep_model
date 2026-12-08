@@ -1,0 +1,21 @@
+Age,Age_Started,Gender,Race,Syringe_source,Zip,HCV,Drug_in_degree,Drug_out_degree,Daily_injection_intensity,Fraction_recept_sharing,vertex.names,chicago,na,race.num,young,Daily_injection_frequency
+23.08074457,18,Male,NHWhite,nonHR,60644,susceptible,0,0,2,1,1,1,FALSE,1,1,once or twice a day
+21.90683019,19,Male,NHWhite,nonHR,60644,susceptible,0,0,2,0.100000001490116,2,1,FALSE,1,1,once or twice a day
+19.46281193,16,Male,NHWhite,nonHR,60644,susceptible,0,0,0.7142857142857143,0.100000001490116,3,1,FALSE,1,1,>3 to 6x/week
+20.43687195,19,Male,NHWhite,nonHR,60644,recovered,0,0,3,0,4,1,FALSE,1,1,more than twice a day
+21.96055759,5,Male,NHWhite,HR,60644,susceptible,0,0,0.2857142857142857,0,5,1,FALSE,1,1,3x/week or less
+21.35401905,19,Male,NHWhite,nonHR,60644,susceptible,0,0,0.2857142857142857,0,6,1,FALSE,1,1,3x/week or less
+21.16752078,15,Male,NHWhite,nonHR,60644,recovered,0,0,0.2857142857142857,0.25,7,1,FALSE,1,1,3x/week or less
+21.11539948,17,Male,NHWhite,nonHR,60644,susceptible,0,0,0.2857142857142857,0.100000001490116,8,1,FALSE,1,1,3x/week or less
+25.62356541,25,Male,NHWhite,nonHR,60644,susceptible,0,0,0.2857142857142857,0,9,1,FALSE,1,1,3x/week or less
+18.09256712,18,Male,NHWhite,nonHR,60644,susceptible,0,0,0.7142857142857143,0.25,10,1,FALSE,1,1,>3 to 6x/week
+24.70174979,21,Male,NHWhite,nonHR,60644,susceptible,0,0,0.2857142857142857,0.100000001490116,11,1,FALSE,1,1,3x/week or less
+18.62688887,16,Male,NHWhite,nonHR,60644,susceptible,0,0,4,0,12,1,FALSE,1,1,more than twice a day
+23.78982927,20,Male,NHWhite,nonHR,60644,susceptible,0,0,2,0.100000001490116,13,1,FALSE,1,1,once or twice a day
+21.92774312,19,Male,NHWhite,HR,60644,susceptible,0,0,1,0,14,1,FALSE,1,1,once or twice a day
+21.77524894,20,Male,NHWhite,nonHR,60644,susceptible,0,0,5,0,15,1,FALSE,1,1,more than twice a day
+24.21559437,24,Male,NHWhite,nonHR,60644,susceptible,0,0,3,0,16,1,FALSE,1,1,more than twice a day
+21.03651075,19,Male,NHWhite,nonHR,60644,susceptible,0,0,7,0,17,1,FALSE,1,1,more than twice a day
+23.26987657,21,Male,NHWhite,nonHR,60644,chronic,0,0,0.7142857142857143,0.25,18,1,FALSE,1,1,>3 to 6x/week
+19.44701658,17,Male,NHWhite,nonHR,60644,susceptible,0,0,2,0.100000001490116,19,1,FALSE,1,1,once or twice a day
+18.60718217,16,Male,NHWhite,nonHR,60644,susceptible,0,0,0.2857142857142857,0.5,20,1,FALSE,1,1,3x/week or less

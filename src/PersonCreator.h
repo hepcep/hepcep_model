@@ -35,13 +35,23 @@ public:
 			std::vector<HCPersonData> & personData, std::map<unsigned int,ZonePtr>& zoneMap,
 			NetworkPtr<HCPerson> network, unsigned int person_count, bool earlyCareerOnly);
 
-	void create_persons_from_ergm_data(std::map<unsigned int, PersonPtr>& persons,
+	/**
+	 * Create one person per row of personData, in file order. Persons are not
+	 * written to the agents log here; the caller logs them after the ERGM network
+	 * is built (finding D38). Returns the number of rows whose person was not
+	 * activated.
+	 */
+	unsigned int create_persons_from_ergm_data(std::map<unsigned int, PersonPtr>& persons,
 		std::vector<HCPersonData> & personData, std::map<unsigned int,ZonePtr>& zoneMap,
 		NetworkPtr<HCPerson> network);
 
-	void create_person_from_data(std::map<unsigned int, PersonPtr>& persons,
+	/**
+	 * Create a single person. Returns false if the person was not activated (the
+	 * person is then not added). log_person = false skips the agents log entry.
+	 */
+	bool create_person_from_data(std::map<unsigned int, PersonPtr>& persons,
 		HCPersonData & data, std::map<unsigned int,ZonePtr>& zoneMap,
-		NetworkPtr<HCPerson> network, bool earlyCareerOnly);
+		NetworkPtr<HCPerson> network, bool earlyCareerOnly, bool log_person = true);
 
 	void setBurnInPeriod(bool burnInMode, double burnInPeriod);
 

@@ -51,7 +51,6 @@ HCPerson::HCPerson(unsigned int id, HCPersonData& data, std::shared_ptr<Immunolo
 	syringeSource = HarmReduction::valueOf(data.syringeSource);
 
 	// Person attributes specific to ERGM type input data
-	string ergm_injectionIntensity = data.ergm_injectionIntensity;
 	ergm_vertex_name = data.ergm_vertex_name;
 }
 
@@ -89,7 +88,6 @@ HCPerson::HCPerson(unsigned int id, HCPersonData& data) : AbsPersonT(id),
 	syringeSource = HarmReduction::valueOf(data.syringeSource);
 
 	// Person attributes specific to ERGM type input data
-	string ergm_injectionIntensity = data.ergm_injectionIntensity;
 	ergm_vertex_name = data.ergm_vertex_name;
 
 	HCVState hcvState = HCVState::UNKNOWN;
@@ -425,10 +423,6 @@ void HCPerson::setInjectionIntensity(double i){
 
 double HCPerson::getFractionReceptSharing() const {
 	return fractionReceptSharing;
-}
-
-std::string HCPerson::get_ergm_injectionIntensity() const{
-	return ergm_injectionIntensity;
 }
 
 int HCPerson::get_ergm_vertex_name() const{

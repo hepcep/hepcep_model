@@ -19,6 +19,7 @@
 #include "Edge.h"
 #include "network_utils.h"
 #include "PersonCreator.h"
+#include "PersonDataLoader.h"
 
 namespace hepcep {
 
@@ -39,7 +40,8 @@ protected:
 	// PersonData vector used for generating new HCPerson instances.
 	std::vector<HCPersonData> personData;
 
-	std::unordered_map<unsigned int, std::vector<int>> pwid_edge_data;
+	// ERGM PWID edge list, in file order (ERGM input only)
+	PWIDEdgeList pwid_edge_data;
 
 	std::map<unsigned int,ZonePtr> zoneMap;
 	std::unordered_map<unsigned int, std::unordered_map<unsigned int,double>> zoneDistanceMap;

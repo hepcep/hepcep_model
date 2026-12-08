@@ -77,13 +77,17 @@ void PersonCreator::create_persons(std::map<unsigned int, PersonPtr>& persons,
  * @param zoneMap 
  * @param network 
  */
-void PersonCreator::create_persons_from_ergm_data(std::map<unsigned int, PersonPtr>& persons,
+unsigned int PersonCreator::create_persons_from_ergm_data(std::map<unsigned int, PersonPtr>& persons,
 		std::vector<HCPersonData> & personData, std::map<unsigned int,ZonePtr>& zoneMap,
 		NetworkPtr<HCPerson> network){
 
+	unsigned int not_activated = 0;
 	for (auto data : personData){
-		create_person_from_data(persons, data, zoneMap, network, false);
+		if (!create_person_from_data(persons, data, zoneMap, network, false, false)) {
+			not_activated++;
+		}
 	}
+	return not_activated;
 }
 
 /**
@@ -94,9 +98,9 @@ void PersonCreator::create_persons_from_ergm_data(std::map<unsigned int, PersonP
  * @param zoneMap 
  * @param network 
  */
-void PersonCreator::create_person_from_data(std::map<unsigned int, PersonPtr>& persons,
+bool PersonCreator::create_person_from_data(std::map<unsigned int, PersonPtr>& persons,
 		HCPersonData & data, std::map<unsigned int,ZonePtr>& zoneMap,
-		NetworkPtr<HCPerson> network, bool earlyCareerOnly){
+		NetworkPtr<HCPerson> network, bool earlyCareerOnly, bool log_person){
 
 	double tick = repast::RepastProcess::instance()->getScheduleRunner().currentTick();
     
@@ -149,7 +153,7 @@ void PersonCreator::create_person_from_data(std::map<unsigned int, PersonPtr>& p
 	// crieteria, but can fail.
 	if(! person->activate(residualBurninDays, elapsedCareerDays)) {
 		std::cout << "!!!! Failed to activate person: " << person->id() << std::endl;
-		return;
+		return false;
 	}
 	// std::cout << "Activate person: " << person->id() << std::endl;
 
@@ -161,7 +165,10 @@ void PersonCreator::create_person_from_data(std::map<unsigned int, PersonPtr>& p
 	++id_counter;  // increment id count
 
 	// Log agent properties on creation
-	Statistics::instance()->logPerson(person);	
+	if (log_person) {
+		Statistics::instance()->logPerson(person);
+	}
+	return true;
 }
 
 void PersonCreator::setBurnInPeriod(bool burnInMode, double burnInPeriod){

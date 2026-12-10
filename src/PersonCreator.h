@@ -38,7 +38,7 @@ public:
 	/**
 	 * Create one person per row of personData, in file order. Persons are not
 	 * written to the agents log here; the caller logs them after the ERGM network
-	 * is built (finding D38). Returns the number of rows whose person was not
+	 * is built. Returns the number of rows whose person was not
 	 * activated.
 	 */
 	unsigned int create_persons_from_ergm_data(std::map<unsigned int, PersonPtr>& persons,

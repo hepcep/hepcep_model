@@ -1,9 +1,9 @@
 /*
  * ergm_tests.cpp
  *
- * Unit tests of the ERGM PWID input (verification plan T3.2, step 5): catalog and edge
- * list loading, rejection of a category text in Daily_injection_intensity (D36), network
- * construction from the edge list, persons not activated (D37) and the catalog degree
+ * Unit tests of the ERGM PWID input: catalog and edge list loading, rejection of a
+ * category text in Daily_injection_intensity, network construction from the edge list,
+ * persons not activated and the catalog degree
  * targets used for arriving persons.
  *
  * Fixture (test_data/): ergm_fixture_catalog.csv, the first 20 rows of the prepared catalog

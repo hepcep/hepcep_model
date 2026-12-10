@@ -283,7 +283,7 @@ HCModel::HCModel(repast::Properties& props, MPI_Datatype mpi_person_type) :
         construct_network_from_ergm_data();
 
         // Persons are logged after the network is built, so that agents.csv
-        // records the ERGM degree targets (finding D38).
+        // records the ERGM degree targets.
         for (auto const& entry : local_persons) {
             Statistics::instance()->logPerson(entry.second);
         }

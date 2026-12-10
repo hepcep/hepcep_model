@@ -30,7 +30,7 @@ using ConnectFunction = std::function<void(const PersonPtr&, const PersonPtr&)>;
  *
  * 1. Each listed edge source -> target is passed to connect, in edge-list order,
  *    when both persons exist (persons are looked up by ergm_vertex_name); an edge
- *    with a person that was not activated is skipped (finding D37).
+ *    with a person that was not activated is skipped.
  * 2. The in- and out-degree of every personData row are set to the degrees of the
  *    row's vertex in the edge list, so that persons created later from the catalog
  *    (arrivals) carry these degree targets.

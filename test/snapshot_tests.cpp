@@ -1,7 +1,7 @@
 /*
  * snapshot_tests.cpp
  *
- * Unit tests of the CSV network snapshot writer (verification plan T3.4): the
+ * Unit tests of the CSV network snapshot writer: the
  * snapshot of the ERGM fixture network equals the fixture edge list and person
  * table, rows are sorted, a person not activated is absent, and the tick list
  * parser accepts and rejects the expected values.

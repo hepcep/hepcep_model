@@ -84,6 +84,8 @@ extends `chi_sim::AbstractModel<HCPerson, HCPlace, HCPersonData>`.
 - `resume.from.saved.net` / `resume.from.saved.net.file` for checkpoint resume.
 
 ## Conventions and gotchas
+- Source comments describe what the code does; they do not cite verification findings or
+  plan tasks (those links belong in `../hepcep_verification`).
 - `src/module.mk` lists compiled sources; add new `.cpp` files there.
 - `hepcep_model_wrapper.cpp` and `*.bu` are legacy/backup and not in `module.mk`.
 - Generated parser files (`gml.tab.c`, `lex.yy.c`) are checked in; regenerate from
@@ -93,8 +95,8 @@ extends `chi_sim::AbstractModel<HCPerson, HCPlace, HCPersonData>`.
 ## Relationship to the Python port
 `../hepcep4py` reimplements this model on Repast4Py. It adds an HCV **vaccine trial**
 module that does not exist here, but it currently lacks several features present in
-this C++ version, including HCV screening / the `ALL_PWID` treatment strategy, ERGM
-network input, dynamic harm-reduction enrollment, DAA enrollment methods beyond
+this C++ version, including HCV screening / the `ALL_PWID` treatment strategy, dynamic
+harm-reduction enrollment, DAA enrollment methods beyond
 `unbiased`, network checkpoint/resume, and multi-rank distribution. The C++ model
 remains the reference implementation. See `../hepcep4py/CLAUDE.md` for the full
 comparison.
